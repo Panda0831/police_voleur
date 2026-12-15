@@ -1,9 +1,9 @@
-# game/graph.py
+# Définition du plateau et de ses liaisons.
 
-START_NODE = "N1"
+CASE_DEPART = "N1"
 
 
-NODES = {
+POSITIONS_NOEUDS = {
     # N1 : centre
     "N1": (0.00, 0.00),
 
@@ -37,21 +37,21 @@ NODES = {
 }
 
 
-def get_node_position(node_id):
-    return NODES.get(node_id)
+def obtenir_position_noeud(identifiant_noeud):
+    return POSITIONS_NOEUDS.get(identifiant_noeud)
 
 
-def validate_nodes():
-    assert len(NODES) == 21
+def verifier_noeuds():
+    assert len(POSITIONS_NOEUDS) == 21
 
-    for node_id, coordinates in NODES.items():
-        assert len(coordinates) == 2
-        assert -3.35 <= coordinates[0] <= 3.35
-        assert -2.25 <= coordinates[1] <= 2.25
+    for identifiant_noeud, coordonnees in POSITIONS_NOEUDS.items():
+        assert len(coordonnees) == 2
+        assert -3.35 <= coordonnees[0] <= 3.35
+        assert -2.25 <= coordonnees[1] <= 2.25
 
     print("Représentation valide !")
-    print(f"Nombre de sommets : {len(NODES)}")
-EDGES = [
+    print(f"Nombre de sommets : {len(POSITIONS_NOEUDS)}")
+ARETES = [
     # Cercle central : N2 -> N3 -> N4 -> N5 -> N2
     ("N2", "N3"),
     ("N3", "N4"),
@@ -100,47 +100,47 @@ EDGES = [
 ]
 
 
-def build_adjacency():
+def construire_adjacence():
     """Construit le graphe non orienté à partir de la liste des arêtes."""
-    adjacency = {node_id: set() for node_id in NODES}
+    adjacence = {identifiant_noeud: set() for identifiant_noeud in POSITIONS_NOEUDS}
 
-    for first, second in EDGES:
-        assert first in adjacency and second in adjacency
-        adjacency[first].add(second)
-        adjacency[second].add(first)
+    for premier, deuxieme in ARETES:
+        assert premier in adjacence and deuxieme in adjacence
+        adjacence[premier].add(deuxieme)
+        adjacence[deuxieme].add(premier)
 
-    return adjacency
-
-
-ADJACENCY = build_adjacency()
+    return adjacence
 
 
-def get_neighbors(node_id):
-    """Renvoie les sommets accessibles en un coup depuis node_id."""
-    return tuple(sorted(ADJACENCY[node_id]))
+ADJACENCE = construire_adjacence()
 
 
-def shortest_distance(start, end):
+def voisins(identifiant_noeud):
+    """Renvoie les nœuds accessibles en un coup depuis cet emplacement."""
+    return tuple(sorted(ADJACENCE[identifiant_noeud]))
+
+
+def distance_minimale(depart, arrivee):
     """Distance minimale (en nombre d'arêtes) entre deux sommets."""
-    if start == end:
+    if depart == arrivee:
         return 0
 
-    visited = {start}
-    queue = [(start, 0)]
+    visites = {depart}
+    file_attente = [(depart, 0)]
 
-    while queue:
-        current, distance = queue.pop(0)
-        for neighbor in ADJACENCY[current]:
-            if neighbor == end:
+    while file_attente:
+        actuel, distance = file_attente.pop(0)
+        for voisin in ADJACENCE[actuel]:
+            if voisin == arrivee:
                 return distance + 1
-            if neighbor not in visited:
-                visited.add(neighbor)
-                queue.append((neighbor, distance + 1))
+            if voisin not in visites:
+                visites.add(voisin)
+                file_attente.append((voisin, distance + 1))
 
-    raise ValueError(f"Aucun chemin entre {start} et {end}")
+    raise ValueError(f"Aucun chemin entre {depart} et {arrivee}")
 
 
 if __name__ == "__main__":
-    validate_nodes()
-    for node_id, position in NODES.items():
-        print(f"{node_id}: {position}")
+    verifier_noeuds()
+    for identifiant_noeud, position in POSITIONS_NOEUDS.items():
+        print(f"{identifiant_noeud}: {position}")

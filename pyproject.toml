@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "police-voleur"
+version = "1.0.0"
+description = "Jeu de stratégie Police-Voleur avec une IA minimax"
+requires-python = ">=3.10"
+dependencies = ["pygame>=2.5"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
